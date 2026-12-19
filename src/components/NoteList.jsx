@@ -14,6 +14,7 @@ function NoteList({ notes, onDelete, onTogglePin }) {
       {notes.map((note) => (
         <NoteCard
           key={note.id}
+          id={note.id}
           title={note.title}
           body={note.body}
           pinned={note.pinned}

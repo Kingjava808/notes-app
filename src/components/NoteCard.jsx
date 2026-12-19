@@ -1,4 +1,6 @@
-function NoteCard({ title, body, pinned, onDelete, onTogglePin }) {
+import { Link } from 'react-router-dom'
+
+function NoteCard({ id, title, body, pinned, onDelete, onTogglePin }) {
   return (
     <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
       <div className="mb-4 flex items-start justify-between gap-4">
@@ -13,6 +15,12 @@ function NoteCard({ title, body, pinned, onDelete, onTogglePin }) {
       </div>
       <p className="leading-7 text-slate-600">{body}</p>
       <div className="mt-5 flex gap-3">
+        <Link
+          to={`/note/${id}/edit`}
+          className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+        >
+          Edit
+        </Link>
         <button
           type="button"
           onClick={onTogglePin}

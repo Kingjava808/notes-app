@@ -5,6 +5,7 @@ import Navbar from './components/Navbar'
 import AllNotes from './pages/AllNotes'
 import PinnedNotes from './pages/PinnedNotes'
 import NoteDetails from './pages/NoteDetails'
+import EditNote from './pages/EditNote'
 import NotFound from './pages/NotFound'
 
 const NOTES_STORAGE_KEY = 'notes'
@@ -71,6 +72,15 @@ function App() {
     setNotes([...notes, newNote])
   }
 
+  const addSubmittedNote = (formValues) => {
+    const newNote = {
+      id: crypto.randomUUID(),
+      ...formValues,
+    }
+
+    setNotes([...notes, newNote])
+  }
+
   const deleteNote = (id) => {
     setNotes(notes.filter((note) => note.id !== id))
   }
@@ -79,6 +89,14 @@ function App() {
     setNotes(
       notes.map((note) =>
         note.id === id ? { ...note, pinned: !note.pinned } : note,
+      ),
+    )
+  }
+
+  const updateNote = (id, formValues) => {
+    setNotes(
+      notes.map((note) =>
+        note.id === id ? { ...note, ...formValues } : note,
       ),
     )
   }
@@ -111,6 +129,7 @@ function App() {
                   notes={notes}
                   onDelete={deleteNote}
                   onTogglePin={togglePin}
+                  onSubmit={addSubmittedNote}
                 />
               }
             />
@@ -131,6 +150,15 @@ function App() {
                   notes={notes}
                   onDelete={deleteNote}
                   onTogglePin={togglePin}
+                />
+              }
+            />
+            <Route
+              path="/note/:id/edit"
+              element={
+                <EditNote
+                  notes={notes}
+                  onUpdate={updateNote}
                 />
               }
             />
