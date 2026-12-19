@@ -13,41 +13,40 @@ import useFetch from './hooks/useFetch'
 function App() {
   const {
     setNotes,
-    hasStoredValue,
-    addNote: addNoteToContext,
+    createNote,
     clearAllNotes,
+    actionError,
   } = useNotes()
   const {
     data: starterNotes,
     loading: fetchLoading,
     error: fetchError,
     refetch,
-  } = useFetch('/notes.json')
-  const loading =
-    !hasStoredValue && (fetchLoading || (!starterNotes && !fetchError))
+  } = useFetch('/notes')
+  const loading = fetchLoading || (!starterNotes && !fetchError)
   const error = fetchError
 
   useEffect(() => {
-    if (hasStoredValue) {
-      return
-    }
-
     refetch().then((data) => {
       if (data) {
         setNotes(data)
       }
     })
-  }, [hasStoredValue, refetch, setNotes])
+  }, [refetch, setNotes])
 
-  const addNote = () => {
+  const addNote = async () => {
     const newNote = {
-      id: Date.now(),
       title: 'New Note',
       body: 'Write something here...',
       pinned: false,
+      category: 'personal',
     }
 
-    addNoteToContext(newNote)
+    try {
+      await createNote(newNote)
+    } catch {
+      return
+    }
   }
 
   return (
@@ -65,33 +64,23 @@ function App() {
             Unable to load notes. Please try again.
           </p>
         ) : (
-          <Routes>
-            <Route
-              path="/"
-              element={
-                <AllNotes />
-              }
-            />
-            <Route
-              path="/pinned"
-              element={
-                <PinnedNotes />
-              }
-            />
-            <Route
-              path="/note/:id"
-              element={
-                <NoteDetails />
-              }
-            />
-            <Route
-              path="/note/:id/edit"
-              element={
-                <EditNote />
-              }
-            />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          <>
+            {actionError && (
+              <p
+                role="alert"
+                className="mb-6 rounded-xl border border-red-200 bg-white px-6 py-4 text-center text-red-600"
+              >
+                {actionError}
+              </p>
+            )}
+            <Routes>
+              <Route path="/" element={<AllNotes />} />
+              <Route path="/pinned" element={<PinnedNotes />} />
+              <Route path="/note/:id" element={<NoteDetails />} />
+              <Route path="/note/:id/edit" element={<EditNote />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </>
         )}
       </div>
     </main>

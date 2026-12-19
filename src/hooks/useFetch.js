@@ -1,10 +1,20 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import api from '../api'
 
 function useFetch(url) {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const requestRef = useRef(null)
+  const mountedRef = useRef(true)
+
+  useEffect(() => {
+    mountedRef.current = true
+
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
 
   const refetch = useCallback(() => {
     if (requestRef.current) {
@@ -12,24 +22,27 @@ function useFetch(url) {
     }
 
     const request = (async () => {
-      setLoading(true)
-      setError(null)
+      if (mountedRef.current) {
+        setLoading(true)
+        setError(null)
+      }
 
       try {
-        const response = await fetch(url)
-
-        if (!response.ok) {
-          throw new Error(`Failed to fetch: ${response.status}`)
+        const response = await api.get(url)
+        const result = response.data
+        if (mountedRef.current) {
+          setData(result)
         }
-
-        const result = await response.json()
-        setData(result)
         return result
       } catch (fetchError) {
-        setError(fetchError)
+        if (mountedRef.current) {
+          setError(fetchError)
+        }
         return null
       } finally {
-        setLoading(false)
+        if (mountedRef.current) {
+          setLoading(false)
+        }
         requestRef.current = null
       }
     })()

@@ -1,44 +1,30 @@
 # Notes App
 
-A clean React application built to demonstrate components, props, rendering lists, Week 6 interactivity, Week 7 data and pages, and Week 8 React Forms. It displays a small collection of sample notes in a responsive dashboard layout.
+A React notes dashboard that demonstrates component composition, controlled forms, React Router pages, shared Context state, custom hooks, local persistence, and JSON Server integration.
 
 ## Features
 
-- Fetches starter notes from `public/notes.json`.
-- Displays loading and error states while notes are fetched.
-- Saves notes to localStorage and restores them when the app starts.
-- Provides an All Notes page at `/`.
-- Provides a Pinned Notes page at `/pinned`.
-- Provides an Individual Note Details page at `/note/:id`.
-- Uses React Router `NavLink` navigation with active-page styling.
-- Displays a Not Found page for unknown routes.
-- Shows full note details with Back to notes navigation.
-- Displays "Note not found" for invalid note IDs.
-- Adds new notes with default content.
-- Deletes individual notes.
-- Pins and unpins notes.
-- Clears all notes at once.
-- Updates the total note count dynamically in the header.
-- Shows a "No notes yet" empty state when no notes are available.
-- Uses controlled form fields for note title, body, pinned status, and category.
-- Keeps all form values in one state object and updates them with one `handleChange` function.
-- Validates required titles and bodies and requires titles to contain at least 3 characters.
-- Displays validation errors directly below the corresponding fields.
-- Adds notes through the form and resets all fields after successful submission.
-- Uses a reusable `Field` component for the title and body fields.
-- Edits existing notes through `/note/:id/edit`.
-- Loads existing note data into the edit form.
-- Updates existing notes without creating duplicates.
-- Keeps note changes in localStorage so edits and additions persist after refreshing.
-- Provides a responsive, card-based layout for mobile and desktop screens.
+- Create notes with title, body, pinned status, and category.
+- Read notes from a JSON Server API.
+- Edit existing notes through `/note/:id/edit`.
+- Delete individual notes.
+- Pin and unpin notes.
+- Search notes by title or body through the server.
+- View all notes, pinned notes, and individual note details.
+- Display loading, error, and Saving feedback.
+- Preserve notes with localStorage and JSON Server.
+- Use a responsive, card-based Tailwind CSS layout.
 
 ## Technologies Used
 
 - React
 - Vite
-- JavaScript
-- Tailwind CSS v4
-- React Router DOM
+- React Router
+- Tailwind CSS
+- Axios
+- JSON Server
+- React Context API
+- Custom React hooks
 
 ## Getting Started
 
@@ -48,11 +34,23 @@ Install the project dependencies:
 npm install
 ```
 
-Start the development server:
+Run the React app and JSON Server in two separate terminals.
+
+### Terminal 1: Start JSON Server
+
+```bash
+npm run server
+```
+
+JSON Server runs on port `3001` and stores notes in `db.json`.
+
+### Terminal 2: Start the React app
 
 ```bash
 npm run dev
 ```
+
+Vite starts the React development app on its development port, typically `http://localhost:5173`.
 
 ## Project Screenshot
 

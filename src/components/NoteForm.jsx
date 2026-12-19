@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Field from './Field'
 
 const INITIAL_VALUES = {
@@ -29,8 +29,11 @@ const validate = (values) => {
 function NoteForm({ onSubmit, initialValues = INITIAL_VALUES }) {
   const [values, setValues] = useState(initialValues)
   const [errors, setErrors] = useState({})
+  const [isSaving, setIsSaving] = useState(false)
+  const submittingRef = useRef(false)
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setValues(initialValues)
     setErrors({})
   }, [initialValues])
@@ -44,16 +47,30 @@ function NoteForm({ onSubmit, initialValues = INITIAL_VALUES }) {
     }))
   }
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
+
+    if (submittingRef.current) {
+      return
+    }
 
     const validationErrors = validate(values)
     setErrors(validationErrors)
 
     if (Object.keys(validationErrors).length === 0) {
-      onSubmit(values)
-      setValues(initialValues)
-      setErrors({})
+      submittingRef.current = true
+      setIsSaving(true)
+
+      try {
+        await onSubmit(values)
+        setValues(initialValues)
+        setErrors({})
+      } catch (error) {
+        console.error('Unable to save note:', error)
+      } finally {
+        submittingRef.current = false
+        setIsSaving(false)
+      }
     }
   }
 
@@ -117,9 +134,10 @@ function NoteForm({ onSubmit, initialValues = INITIAL_VALUES }) {
 
         <button
           type="submit"
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+          disabled={isSaving}
+          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Save Note
+          {isSaving ? 'Saving...' : 'Save Note'}
         </button>
       </div>
     </form>
