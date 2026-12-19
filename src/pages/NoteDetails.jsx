@@ -1,6 +1,8 @@
 import { Link, useParams } from 'react-router-dom'
+import useNotes from '../hooks/useNotes'
 
-function NoteDetails({ notes, onDelete, onTogglePin }) {
+function NoteDetails() {
+  const { notes, deleteNote, togglePin } = useNotes()
   const { id } = useParams()
   const note = notes.find((item) => String(item.id) === id)
 
@@ -39,14 +41,14 @@ function NoteDetails({ notes, onDelete, onTogglePin }) {
         <div className="mt-6 flex gap-3">
           <button
             type="button"
-            onClick={() => onTogglePin(note.id)}
+            onClick={() => togglePin(note.id)}
             className="rounded-lg border border-indigo-200 px-3 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
           >
             {note.pinned ? 'Unpin' : 'Pin'}
           </button>
           <button
             type="button"
-            onClick={() => onDelete(note.id)}
+            onClick={() => deleteNote(note.id)}
             className="rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
           >
             Delete

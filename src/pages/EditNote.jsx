@@ -1,8 +1,10 @@
 import { useMemo } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import NoteForm from '../components/NoteForm'
+import useNotes from '../hooks/useNotes'
 
-function EditNote({ notes, onUpdate }) {
+function EditNote() {
+  const { notes, updateNote } = useNotes()
   const { id } = useParams()
   const navigate = useNavigate()
   const note = notes.find((item) => String(item.id) === id)
@@ -28,7 +30,7 @@ function EditNote({ notes, onUpdate }) {
   }
 
   const handleSubmit = (formValues) => {
-    onUpdate(note.id, formValues)
+    updateNote(note.id, formValues)
     navigate('/')
   }
 

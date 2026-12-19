@@ -1,13 +1,15 @@
+import useNotes from '../hooks/useNotes'
 import NoteList from '../components/NoteList'
 
-function PinnedNotes({ notes, onDelete, onTogglePin }) {
+function PinnedNotes() {
+  const { notes, deleteNote, togglePin } = useNotes()
   const pinnedNotes = notes.filter((note) => note.pinned)
 
   return (
     <NoteList
       notes={pinnedNotes}
-      onDelete={onDelete}
-      onTogglePin={onTogglePin}
+      onDelete={deleteNote}
+      onTogglePin={togglePin}
     />
   )
 }

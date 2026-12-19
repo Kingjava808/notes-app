@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import Header from './components/Header'
 import Navbar from './components/Navbar'
@@ -7,59 +7,37 @@ import PinnedNotes from './pages/PinnedNotes'
 import NoteDetails from './pages/NoteDetails'
 import EditNote from './pages/EditNote'
 import NotFound from './pages/NotFound'
-
-const NOTES_STORAGE_KEY = 'notes'
+import useNotes from './hooks/useNotes'
+import useFetch from './hooks/useFetch'
 
 function App() {
-  const [notes, setNotes] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const {
+    setNotes,
+    hasStoredValue,
+    addNote: addNoteToContext,
+    clearAllNotes,
+  } = useNotes()
+  const {
+    data: starterNotes,
+    loading: fetchLoading,
+    error: fetchError,
+    refetch,
+  } = useFetch('/notes.json')
+  const loading =
+    !hasStoredValue && (fetchLoading || (!starterNotes && !fetchError))
+  const error = fetchError
 
   useEffect(() => {
-    try {
-      const savedNotes = localStorage.getItem(NOTES_STORAGE_KEY)
-
-      if (savedNotes !== null) {
-        const parsedNotes = JSON.parse(savedNotes)
-
-        if (!Array.isArray(parsedNotes)) {
-          throw new Error('Saved notes are not an array')
-        }
-
-        setNotes(parsedNotes)
-        setLoading(false)
-        return
-      }
-    } catch (storageError) {
-      console.error('Unable to restore saved notes:', storageError)
-    }
-
-    fetch('/notes.json')
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`Failed to fetch notes: ${response.status}`)
-        }
-
-        return response.json()
-      })
-      .then((data) => setNotes(data))
-      .catch((error) => {
-        setError(error.message)
-      })
-      .finally(() => setLoading(false))
-  }, [])
-
-  useEffect(() => {
-    if (loading || error) {
+    if (hasStoredValue) {
       return
     }
 
-    try {
-      localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notes))
-    } catch (storageError) {
-      console.error('Unable to save notes:', storageError)
-    }
-  }, [notes, loading, error])
+    refetch().then((data) => {
+      if (data) {
+        setNotes(data)
+      }
+    })
+  }, [hasStoredValue, refetch, setNotes])
 
   const addNote = () => {
     const newNote = {
@@ -69,47 +47,13 @@ function App() {
       pinned: false,
     }
 
-    setNotes([...notes, newNote])
-  }
-
-  const addSubmittedNote = (formValues) => {
-    const newNote = {
-      id: crypto.randomUUID(),
-      ...formValues,
-    }
-
-    setNotes([...notes, newNote])
-  }
-
-  const deleteNote = (id) => {
-    setNotes(notes.filter((note) => note.id !== id))
-  }
-
-  const togglePin = (id) => {
-    setNotes(
-      notes.map((note) =>
-        note.id === id ? { ...note, pinned: !note.pinned } : note,
-      ),
-    )
-  }
-
-  const updateNote = (id, formValues) => {
-    setNotes(
-      notes.map((note) =>
-        note.id === id ? { ...note, ...formValues } : note,
-      ),
-    )
-  }
-
-  const clearAllNotes = () => {
-    setNotes([])
+    addNoteToContext(newNote)
   }
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-10 text-slate-900 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
         <Header
-          count={notes.length}
           onAddNote={addNote}
           onClearAll={clearAllNotes}
         />
@@ -125,41 +69,25 @@ function App() {
             <Route
               path="/"
               element={
-                <AllNotes
-                  notes={notes}
-                  onDelete={deleteNote}
-                  onTogglePin={togglePin}
-                  onSubmit={addSubmittedNote}
-                />
+                <AllNotes />
               }
             />
             <Route
               path="/pinned"
               element={
-                <PinnedNotes
-                  notes={notes}
-                  onDelete={deleteNote}
-                  onTogglePin={togglePin}
-                />
+                <PinnedNotes />
               }
             />
             <Route
               path="/note/:id"
               element={
-                <NoteDetails
-                  notes={notes}
-                  onDelete={deleteNote}
-                  onTogglePin={togglePin}
-                />
+                <NoteDetails />
               }
             />
             <Route
               path="/note/:id/edit"
               element={
-                <EditNote
-                  notes={notes}
-                  onUpdate={updateNote}
-                />
+                <EditNote />
               }
             />
             <Route path="*" element={<NotFound />} />
