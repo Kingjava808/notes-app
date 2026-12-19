@@ -1,10 +1,64 @@
-import { useState } from 'react'
-import initialNotes from './data/notes'
+import { useEffect, useState } from 'react'
+import { Route, Routes } from 'react-router-dom'
 import Header from './components/Header'
-import NoteList from './components/NoteList'
+import Navbar from './components/Navbar'
+import AllNotes from './pages/AllNotes'
+import PinnedNotes from './pages/PinnedNotes'
+import NoteDetails from './pages/NoteDetails'
+import NotFound from './pages/NotFound'
+
+const NOTES_STORAGE_KEY = 'notes'
 
 function App() {
-  const [notes, setNotes] = useState(initialNotes)
+  const [notes, setNotes] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    try {
+      const savedNotes = localStorage.getItem(NOTES_STORAGE_KEY)
+
+      if (savedNotes !== null) {
+        const parsedNotes = JSON.parse(savedNotes)
+
+        if (!Array.isArray(parsedNotes)) {
+          throw new Error('Saved notes are not an array')
+        }
+
+        setNotes(parsedNotes)
+        setLoading(false)
+        return
+      }
+    } catch (storageError) {
+      console.error('Unable to restore saved notes:', storageError)
+    }
+
+    fetch('/notes.json')
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`Failed to fetch notes: ${response.status}`)
+        }
+
+        return response.json()
+      })
+      .then((data) => setNotes(data))
+      .catch((error) => {
+        setError(error.message)
+      })
+      .finally(() => setLoading(false))
+  }, [])
+
+  useEffect(() => {
+    if (loading || error) {
+      return
+    }
+
+    try {
+      localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notes))
+    } catch (storageError) {
+      console.error('Unable to save notes:', storageError)
+    }
+  }, [notes, loading, error])
 
   const addNote = () => {
     const newNote = {
@@ -41,11 +95,48 @@ function App() {
           onAddNote={addNote}
           onClearAll={clearAllNotes}
         />
-        <NoteList
-          notes={notes}
-          onDelete={deleteNote}
-          onTogglePin={togglePin}
-        />
+        <Navbar />
+        {loading ? (
+          <p className="text-center text-slate-500">Loading notes...</p>
+        ) : error ? (
+          <p className="rounded-xl border border-red-200 bg-white px-6 py-10 text-center text-red-600">
+            Unable to load notes. Please try again.
+          </p>
+        ) : (
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <AllNotes
+                  notes={notes}
+                  onDelete={deleteNote}
+                  onTogglePin={togglePin}
+                />
+              }
+            />
+            <Route
+              path="/pinned"
+              element={
+                <PinnedNotes
+                  notes={notes}
+                  onDelete={deleteNote}
+                  onTogglePin={togglePin}
+                />
+              }
+            />
+            <Route
+              path="/note/:id"
+              element={
+                <NoteDetails
+                  notes={notes}
+                  onDelete={deleteNote}
+                  onTogglePin={togglePin}
+                />
+              }
+            />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        )}
       </div>
     </main>
   )
