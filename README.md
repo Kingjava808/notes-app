@@ -1,13 +1,17 @@
 # Notes App
 
-A clean React application built to demonstrate components, props, and rendering lists. It displays a small collection of sample notes in a responsive dashboard layout.
+A clean React application built to demonstrate components, props, rendering lists, and Week 6 interactivity. It displays a small collection of sample notes in a responsive dashboard layout.
 
 ## Features
 
-- Displays five sample notes.
+- Displays five initial sample notes.
 - Shows note titles and bodies.
+- Adds new notes with default content.
+- Deletes individual notes.
+- Pins and unpins notes.
+- Clears all notes at once.
 - Highlights pinned notes with a badge.
-- Displays the total note count.
+- Updates the total note count dynamically in the header.
 - Shows a "No notes yet" empty state when no notes are available.
 - Provides a responsive, card-based layout for mobile and desktop screens.
 

@@ -1,6 +1,6 @@
 import NoteCard from './NoteCard.jsx'
 
-function NoteList({ notes }) {
+function NoteList({ notes, onDelete, onTogglePin }) {
   if (notes.length === 0) {
     return (
       <p className="rounded-xl border border-slate-200 bg-white px-6 py-10 text-center text-slate-500">
@@ -17,6 +17,8 @@ function NoteList({ notes }) {
           title={note.title}
           body={note.body}
           pinned={note.pinned}
+          onDelete={() => onDelete(note.id)}
+          onTogglePin={() => onTogglePin(note.id)}
         />
       ))}
     </section>
